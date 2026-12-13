@@ -62,6 +62,7 @@ const originalTextMap = new WeakMap();
 const SETTING_KEYS = [
   'blockedWords',
   'enabledPresetFiles',
+  'customSensorLists',
   'remotePresetCatalog',
   'remotePresetWords',
   'censorStyle',
@@ -156,18 +157,23 @@ async function fetchPresetWords(filePath, remotePresetWords) {
 
 async function resolveCombinedWords(result) {
   const customWords = Array.isArray(result.blockedWords) ? result.blockedWords : [];
+  const customGroupLists = Array.isArray(result.customSensorLists)
+    ? result.customSensorLists
+        .filter((item) => item && item.enabled && Array.isArray(item.words))
+        .map((item) => item.words)
+    : [];
   const presetFiles = Array.isArray(result.enabledPresetFiles)
     ? result.enabledPresetFiles
     : await getDefaultPresetFiles(result);
 
   if (presetFiles.length === 0) {
-    return mergeUniqueWords([customWords]);
+    return mergeUniqueWords([customWords, ...customGroupLists]);
   }
 
   const presetLists = await Promise.all(
     presetFiles.map((filePath) => fetchPresetWords(filePath, result.remotePresetWords))
   );
-  return mergeUniqueWords([...presetLists, customWords]);
+  return mergeUniqueWords([...presetLists, customWords, ...customGroupLists]);
 }
 
 const IGNORED_TAGS = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TITLE', 'OPTION', 'SELECT'];

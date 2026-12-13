@@ -1,6 +1,11 @@
 (function (global) {
+  const REMOTE_OWNER = 'maskodingku';
+  const REMOTE_REPO = 'Sensor-Kata-Otomatis';
+  const REMOTE_BRANCH = 'main';
   const REMOTE_BASE_URL =
-    'https://raw.githubusercontent.com/maskodingku/Sensor-Kata-Otomatis/main/';
+    `https://raw.githubusercontent.com/${REMOTE_OWNER}/${REMOTE_REPO}/${REMOTE_BRANCH}/`;
+  const GITHUB_REF_API_URL =
+    `https://api.github.com/repos/${REMOTE_OWNER}/${REMOTE_REPO}/git/ref/heads/${REMOTE_BRANCH}`;
   const AUTO_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
   function parseWordList(rawText) {
@@ -169,8 +174,47 @@
     }
   }
 
+  async function resolveLatestRemoteSource() {
+    try {
+      const refRes = await fetchWithTimeout(`${GITHUB_REF_API_URL}?t=${Date.now()}`, 8000);
+      if (refRes.ok) {
+        const refData = await refRes.json();
+        const sha = refData && refData.object && refData.object.sha;
+        if (typeof sha === 'string' && /^[0-9a-f]{7,40}$/i.test(sha)) {
+          return {
+            baseUrl: `https://raw.githubusercontent.com/${REMOTE_OWNER}/${REMOTE_REPO}/${sha}/`,
+            commitSha: sha,
+            useCacheBuster: false
+          };
+        }
+      }
+    } catch (err) {
+      // Fallback ke branch main jika GitHub API tidak terjangkau / rate-limited
+    }
+    return {
+      baseUrl: REMOTE_BASE_URL,
+      commitSha: null,
+      useCacheBuster: true
+    };
+  }
+
+  function buildRemoteFileUrl(source, filePath) {
+    const url = `${source.baseUrl}${filePath}`;
+    return source.useCacheBuster ? `${url}?t=${Date.now()}` : url;
+  }
+
+  async function clearPresetCache() {
+    await new Promise((resolve) => {
+      chrome.storage.local.remove(
+        ['remotePresetCatalog', 'remotePresetWords', 'remotePresetUpdatedAt', 'remotePresetCommitSha'],
+        resolve
+      );
+    });
+  }
+
   async function syncPresetsFromRemote() {
-    const catalogUrl = `${REMOTE_BASE_URL}teks-sensor/presets.json`;
+    const source = await resolveLatestRemoteSource();
+    const catalogUrl = buildRemoteFileUrl(source, 'teks-sensor/presets.json');
     const catalogRes = await fetchWithTimeout(catalogUrl);
     if (!catalogRes.ok) {
       throw new Error(`HTTP ${catalogRes.status}`);
@@ -196,7 +240,7 @@
     const remotePresetWords = {};
     await Promise.all(
       validCatalog.map(async (preset) => {
-        const fileRes = await fetchWithTimeout(`${REMOTE_BASE_URL}${preset.file}`);
+        const fileRes = await fetchWithTimeout(buildRemoteFileUrl(source, preset.file));
         if (!fileRes.ok) {
           throw new Error(`Gagal unduh ${preset.file} (HTTP ${fileRes.status})`);
         }
@@ -219,11 +263,10 @@
     const nextPayload = {
       remotePresetCatalog: validCatalog,
       remotePresetWords,
-      remotePresetUpdatedAt: Date.now()
+      remotePresetUpdatedAt: Date.now(),
+      remotePresetCommitSha: source.commitSha || null
     };
 
-    // Jika user sudah punya pilihan tersimpan dan ada preset baru dengan defaultEnabled, jangan menimpa yang lama secara paksa
-    // kecuali belum pernah punya enabledPresetFiles sama sekali
     await new Promise((resolve) => {
       chrome.storage.local.set(nextPayload, resolve);
     });
@@ -232,6 +275,7 @@
       catalog: validCatalog,
       wordsMap: remotePresetWords,
       updatedAt: nextPayload.remotePresetUpdatedAt,
+      commitSha: nextPayload.remotePresetCommitSha,
       hasChanged
     };
   }
@@ -270,6 +314,7 @@
     formatPresetLabel,
     buildPresetCatalog,
     getPresetWords,
+    clearPresetCache,
     syncPresetsFromRemote,
     maybeAutoSyncPresets
   };

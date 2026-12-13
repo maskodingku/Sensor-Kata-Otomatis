@@ -19,7 +19,7 @@ jobs:
       - name: Package extension zip
         run: |
           mkdir -p dist
-          TAG_NAME="${GITHUB_REF_NAME:-v1.1}"
+          TAG_NAME="${GITHUB_REF_NAME:-v1.4.0}"
           ZIP_NAME="sensor-kata-otomatis-${TAG_NAME}.zip"
           zip -r "dist/${ZIP_NAME}" \
             manifest.json \
@@ -29,6 +29,10 @@ jobs:
             presets-shared.js \
             presets.html \
             presets.js \
+            custom-lists.js \
+            style-helpers.js \
+            style-settings.html \
+            style-settings.js \
             import.html \
             import.js \
             icons/ \

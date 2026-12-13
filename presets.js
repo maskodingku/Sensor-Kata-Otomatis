@@ -1,5 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const tabButtons = document.querySelectorAll('.tab-btn[data-tab]');
+  const tabDefaultPanel = document.getElementById('tabDefault');
+  const tabCustomPanel = document.getElementById('tabCustom');
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-tab');
+      tabButtons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', String(isActive));
+      });
+      tabDefaultPanel.classList.toggle('active', targetTab === 'default');
+      tabCustomPanel.classList.toggle('active', targetTab === 'custom');
+    });
+  });
+
   const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+  const clearCacheBtn = document.getElementById('clearCacheBtn');
   const updateMeta = document.getElementById('updateMeta');
   const presetListContainer = document.getElementById('presetList');
   const statusDiv = document.getElementById('status');
@@ -17,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const {
     buildPresetCatalog,
     getPresetWords,
+    clearPresetCache,
     syncPresetsFromRemote,
     maybeAutoSyncPresets
   } = window.SensorPresets;
@@ -111,11 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const item = document.createElement('div');
       item.className = 'preset-item';
 
-      const info = document.createElement('div');
-      info.className = 'preset-info';
-
-      const titleRow = document.createElement('div');
-      titleRow.className = 'preset-title-row';
+      const topRow = document.createElement('div');
+      topRow.className = 'preset-top-row';
 
       const title = document.createElement('span');
       title.className = 'preset-title';
@@ -125,8 +141,11 @@ document.addEventListener('DOMContentLoaded', () => {
       badge.className = `preset-badge${preset.source === 'remote' ? ' remote' : ''}`;
       badge.textContent = preset.source === 'remote' ? 'Repo' : 'Lokal';
 
-      titleRow.appendChild(title);
-      titleRow.appendChild(badge);
+      topRow.appendChild(title);
+      topRow.appendChild(badge);
+
+      const bottomRow = document.createElement('div');
+      bottomRow.className = 'preset-bottom-row';
 
       const meta = document.createElement('div');
       meta.className = 'preset-meta';
@@ -134,9 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
       meta.textContent = Number.isFinite(preset.wordCount)
         ? `${fileName} • ${preset.wordCount} kata`
         : fileName;
-
-      info.appendChild(titleRow);
-      info.appendChild(meta);
 
       const actions = document.createElement('div');
       actions.className = 'preset-actions';
@@ -168,8 +184,11 @@ document.addEventListener('DOMContentLoaded', () => {
       actions.appendChild(viewBtn);
       actions.appendChild(switchLabel);
 
-      item.appendChild(info);
-      item.appendChild(actions);
+      bottomRow.appendChild(meta);
+      bottomRow.appendChild(actions);
+
+      item.appendChild(topRow);
+      item.appendChild(bottomRow);
       presetListContainer.appendChild(item);
     }
   }
@@ -234,25 +253,39 @@ document.addEventListener('DOMContentLoaded', () => {
     showViewerStatus(`Berhasil mengunduh ${fileName}!`);
   });
 
-  checkUpdateBtn.addEventListener('click', async () => {
+  async function runForcedUpdate(clearedCacheFirst = false) {
     checkUpdateBtn.disabled = true;
+    clearCacheBtn.disabled = true;
     checkUpdateBtn.textContent = 'Memeriksa update...';
 
     try {
+      if (clearedCacheFirst) {
+        await clearPresetCache();
+      }
       const result = await syncPresetsFromRemote();
       await loadAndRender();
-      if (result.hasChanged) {
-        showStatus(`Berhasil diperbarui! ${result.catalog.length} file sensor disinkronkan.`);
+      const shaLabel = result.commitSha ? ` [${result.commitSha.slice(0, 7)}]` : '';
+      if (clearedCacheFirst) {
+        showStatus(`Cache dibersihkan & berhasil update paksa (${result.catalog.length} file)${shaLabel}.`);
+      } else if (result.hasChanged) {
+        showStatus(`Berhasil diperbarui! ${result.catalog.length} file disinkronkan${shaLabel}.`);
       } else {
-        showStatus(`Daftar sudah versi terbaru (${result.catalog.length} file sensor).`);
+        showStatus(`Daftar sudah versi terbaru (${result.catalog.length} file)${shaLabel}.`);
       }
     } catch (err) {
+      if (clearedCacheFirst) {
+        await loadAndRender();
+      }
       showStatus(`Gagal cek update: ${err.message || 'periksa koneksi internet.'}`, true);
     } finally {
       checkUpdateBtn.disabled = false;
+      clearCacheBtn.disabled = false;
       checkUpdateBtn.textContent = 'Cek Update List File Sensor';
     }
-  });
+  }
+
+  checkUpdateBtn.addEventListener('click', () => runForcedUpdate(false));
+  clearCacheBtn.addEventListener('click', () => runForcedUpdate(true));
 
   loadAndRender().then((data) => {
     maybeAutoSyncPresets(data.remotePresetUpdatedAt).then((synced) => {

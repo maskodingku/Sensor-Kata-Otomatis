@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Pengaturan Sensor Default</title>
+  <title>Sensor Teks Advance</title>
   <link rel="icon" href="icons/icon32.png" type="image/png">
   <style>
     body {
@@ -28,9 +28,43 @@
       font-size: 16px;
     }
     .subtitle {
-      margin: 0 0 12px 0;
+      margin: 0 0 10px 0;
       font-size: 12px;
       color: #666;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #d5d5d5;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 7px 10px;
+      background-color: #fff;
+      color: #555;
+      border: 1px solid #d5d5d5;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover {
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .tab-btn.active {
+      background-color: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
     }
     .update-bar {
       display: flex;
@@ -42,9 +76,13 @@
       border-radius: 6px;
       margin-bottom: 12px;
     }
+    .update-actions {
+      display: flex;
+      gap: 6px;
+    }
     .update-btn {
-      width: 100%;
-      padding: 8px 12px;
+      flex: 1;
+      padding: 8px 10px;
       background-color: #1a73e8;
       color: #fff;
       border: none;
@@ -60,70 +98,105 @@
       opacity: 0.65;
       cursor: wait;
     }
+    .clear-cache-btn {
+      padding: 8px 10px;
+      background-color: #fff;
+      color: #d93025;
+      border: 1px solid #d93025;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .clear-cache-btn:hover:not(:disabled) {
+      background-color: #fff5f5;
+    }
+    .clear-cache-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
     .update-meta {
       font-size: 11px;
       color: #666;
       text-align: center;
     }
-    .preset-list {
+    .preset-list,
+    .custom-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 330px;
       overflow-y: auto;
     }
-    .preset-item {
+    .preset-item,
+    .custom-item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 6px;
       padding: 9px 10px;
       background-color: #fff;
       border: 1px solid #d5d5d5;
       border-radius: 6px;
     }
-    .preset-info {
-      min-width: 0;
-      flex: 1;
+    .preset-top-row,
+    .custom-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .preset-title-row {
+    .preset-bottom-row,
+    .custom-bottom-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .preset-title {
+    .preset-title,
+    .custom-title {
       font-size: 13px;
       font-weight: 600;
       color: #333;
+      line-height: 1.35;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
     }
-    .preset-badge {
+    .preset-badge,
+    .custom-badge {
       font-size: 10px;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 10px;
       background-color: #eef4fd;
       color: #1a73e8;
       font-weight: 600;
+      flex-shrink: 0;
     }
     .preset-badge.remote {
       background-color: #e6f4ea;
       color: #188038;
     }
-    .preset-meta {
-      margin-top: 2px;
+    .preset-meta,
+    .custom-meta {
       font-size: 11px;
       color: #777;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
     }
-    .preset-actions {
+    .preset-actions,
+    .custom-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
-    .view-btn {
-      padding: 4px 10px;
+    .view-btn,
+    .mini-btn {
+      padding: 4px 9px;
       background-color: #fff;
       color: #1a73e8;
       border: 1px solid #1a73e8;
@@ -132,8 +205,207 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .view-btn:hover {
+    .view-btn:hover,
+    .mini-btn:hover {
       background-color: #eef4fd;
+    }
+    .mini-btn.danger {
+      color: #d93025;
+      border-color: #d93025;
+    }
+    .mini-btn.danger:hover {
+      background-color: #fff5f5;
+    }
+    .top-action-btn {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .top-action-btn:hover {
+      background-color: #1557b0;
+    }
+    .form-card {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background-color: #fff;
+      border: 1px solid #b5c7e3;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .form-card.open {
+      display: flex;
+    }
+    .form-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a73e8;
+      margin: 0;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 4px;
+    }
+    .field-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .field-header-row .field-label {
+      margin-bottom: 0;
+    }
+    .field-header-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tiny-btn {
+      padding: 3px 7px;
+      background-color: #fff;
+      color: #1a73e8;
+      border: 1px solid #1a73e8;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tiny-btn:hover {
+      background-color: #eef4fd;
+    }
+    .url-import-box {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .url-import-box.open {
+      display: flex;
+    }
+    .text-input,
+    .words-textarea {
+      width: 100%;
+      padding: 7px 9px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .url-import-box .text-input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 7px;
+    }
+    .words-textarea {
+      height: 105px;
+      resize: vertical;
+    }
+    .text-input:focus,
+    .words-textarea:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+    .text-input.invalid {
+      border-color: #d93025;
+      background-color: #fff8f7;
+    }
+    .field-error {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #d93025;
+      display: none;
+    }
+    .field-error.visible {
+      display: block;
+    }
+    .url-action-btn {
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .url-action-btn.add {
+      background-color: #1a73e8;
+      color: #fff;
+      border: 1px solid #1a73e8;
+    }
+    .url-action-btn.add:hover:not(:disabled) {
+      background-color: #1557b0;
+    }
+    .url-action-btn.add:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .url-action-btn.cancel {
+      background-color: #fff;
+      color: #555;
+      border: 1px solid #ccc;
+    }
+    .url-action-btn.cancel:hover {
+      background-color: #f1f5f9;
+    }
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 7px 10px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1557b0;
+    }
+    .btn-primary:disabled {
+      background-color: #9bbcf0;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+    .btn-secondary {
+      padding: 7px 12px;
+      background-color: #fff;
+      color: #555;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+    }
+    .empty-state {
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      background-color: #fff;
+      border: 1px dashed #d5d5d5;
+      border-radius: 6px;
     }
     .modal-backdrop {
       position: fixed;
@@ -286,7 +558,7 @@
     .switch input:checked + .switch-slider::before {
       transform: translateX(16px);
     }
-    #status {
+    .status-msg {
       margin-top: 10px;
       font-size: 12px;
       font-weight: 600;
@@ -294,7 +566,7 @@
       color: #188038;
       min-height: 16px;
     }
-    #status.error {
+    .status-msg.error {
       color: #d93025;
     }
   </style>
@@ -302,17 +574,63 @@
 <body>
   <div class="header">
     <img src="icons/icon48.png" alt="Icon">
-    <h3>Sensor Default (teks-sensor)</h3>
+    <h3>Sensor Teks Advance</h3>
   </div>
-  <p class="subtitle">Aktifkan atau nonaktifkan daftar file sensor per negara/kategori:</p>
+  <p class="subtitle">Kelola daftar kata sensor bawaan dan daftar sensor custom terstruktur:</p>
 
-  <div class="update-bar">
-    <button type="button" id="checkUpdateBtn" class="update-btn">Cek Update List File Sensor</button>
-    <div id="updateMeta" class="update-meta">Memeriksa versi daftar...</div>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="default" role="tab" aria-selected="true">Sensor Default (teks-sensor)</button>
+    <button type="button" class="tab-btn" data-tab="custom" role="tab" aria-selected="false">Sensor Custom</button>
   </div>
 
-  <div id="presetList" class="preset-list"></div>
-  <div id="status"></div>
+  <div id="tabDefault" class="tab-panel active" role="tabpanel">
+    <div class="update-bar">
+      <div class="update-actions">
+        <button type="button" id="checkUpdateBtn" class="update-btn">Cek Update List File Sensor</button>
+        <button type="button" id="clearCacheBtn" class="clear-cache-btn" title="Hapus cache repo &amp; paksa ambil ulang">Clear Cache</button>
+      </div>
+      <div id="updateMeta" class="update-meta">Memeriksa versi daftar...</div>
+    </div>
+
+    <div id="presetList" class="preset-list"></div>
+    <div id="status" class="status-msg"></div>
+  </div>
+
+  <div id="tabCustom" class="tab-panel" role="tabpanel">
+    <button type="button" id="addListBtn" class="top-action-btn">+ Add List Sensor Teks</button>
+
+    <div id="formCard" class="form-card">
+      <h4 id="formHeading" class="form-title">Tambah List Sensor Baru</h4>
+      <div>
+        <label class="field-label" for="listTitleInput">Judul:</label>
+        <input type="text" id="listTitleInput" class="text-input" placeholder="contoh: Spoiler Film / Kata Kasar">
+        <div id="titleError" class="field-error"></div>
+      </div>
+      <div>
+        <div class="field-header-row">
+          <label class="field-label" for="listWordsInput">Daftar Kata Sensor (enter atau koma):</label>
+          <div class="field-header-actions">
+            <button type="button" id="addViaUrlBtn" class="tiny-btn">Add Via URL</button>
+            <button type="button" id="addViaFileBtn" class="tiny-btn">Add Via File</button>
+            <input type="file" id="customFileInput" accept=".txt,text/plain" style="display: none;">
+          </div>
+        </div>
+        <div id="urlImportBox" class="url-import-box">
+          <input type="url" id="urlImportInput" class="text-input" placeholder="https://contoh.com/daftar-kata.txt">
+          <button type="button" id="confirmUrlBtn" class="url-action-btn add">Add</button>
+          <button type="button" id="cancelUrlBtn" class="url-action-btn cancel">Cancel</button>
+        </div>
+        <textarea id="listWordsInput" class="words-textarea" placeholder="contoh:&#10;spoiler&#10;ending&#10;plottwist"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="saveListBtn" class="btn-primary">Save</button>
+        <button type="button" id="cancelFormBtn" class="btn-secondary">Batal</button>
+      </div>
+    </div>
+
+    <div id="customListContainer" class="custom-list"></div>
+    <div id="customStatus" class="status-msg"></div>
+  </div>
 
   <div id="viewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
     <div class="modal-card">
@@ -335,5 +653,6 @@
 
   <script src="presets-shared.js"></script>
   <script src="presets.js"></script>
+  <script src="custom-lists.js"></script>
 </body>
 </html>

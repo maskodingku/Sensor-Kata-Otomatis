@@ -3,53 +3,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const importBtn = document.getElementById('importBtn');
   const exportBtn = document.getElementById('exportBtn');
   const importFileInput = document.getElementById('importFileInput');
-  const presetSummaryText = document.getElementById('presetSummaryText');
-  const presetSummaryMeta = document.getElementById('presetSummaryMeta');
-  const presetSettingBtn = document.getElementById('presetSettingBtn');
+  const advanceSummaryText = document.getElementById('advanceSummaryText');
+  const advanceSummaryMeta = document.getElementById('advanceSummaryMeta');
+  const advanceSettingBtn = document.getElementById('advanceSettingBtn');
   const censorStyleSelect = document.getElementById('censorStyle');
-  const censorBoldCheckbox = document.getElementById('censorBold');
-  const censorItalicCheckbox = document.getElementById('censorItalic');
-
-  const fontSizeEnabledCheckbox = document.getElementById('fontSizeEnabled');
-  const fontSizeInput = document.getElementById('fontSizeInput');
-
-  const textColorEnabledCheckbox = document.getElementById('textColorEnabled');
-  const textColorPicker = document.getElementById('textColorPicker');
-  const textColorInput = document.getElementById('textColorInput');
-
-  const bgColorEnabledCheckbox = document.getElementById('bgColorEnabled');
-  const bgColorPicker = document.getElementById('bgColorPicker');
-  const bgColorInput = document.getElementById('bgColorInput');
-  const bgTransparencyRange = document.getElementById('bgTransparency');
-  const bgTransparencyValue = document.getElementById('bgTransparencyValue');
-  const bgPaddingInput = document.getElementById('bgPadding');
+  const styleSummaryText = document.getElementById('styleSummaryText');
+  const styleSummaryMeta = document.getElementById('styleSummaryMeta');
+  const styleSettingBtn = document.getElementById('styleSettingBtn');
   const revealModeSelect = document.getElementById('revealMode');
 
   const stylePreview = document.getElementById('stylePreview');
   const saveBtn = document.getElementById('saveBtn');
   const statusDiv = document.getElementById('status');
 
-  const DEFAULT_TEXT_COLOR = '#d93025';
-  const DEFAULT_BG_COLOR = '#fff59d';
-  const DEFAULT_FONT_SIZE = 14;
-  const DEFAULT_BG_PADDING = 2;
-
-  const PREVIEW_TEXT = {
-    first_last: 'x*****x',
-    full: '*******',
-    first_mid_last: 'x***x***x'
-  };
-
-  const PREVIEW_ORIGINAL = {
-    first_last: 'spoiler',
-    full: 'spoiler',
-    first_mid_last: 'abcdefghi'
-  };
+  const {
+    PREVIEW_TEXT,
+    PREVIEW_ORIGINAL,
+    STYLE_STORAGE_KEYS,
+    applyPreviewStyles,
+    summarizeStyleSettings
+  } = window.SensorStyleHelpers;
 
   let statusTimer = null;
   let autoSaveTimer = null;
   let previewPinned = false;
   let isSelfSaving = false;
+  let currentStyleState = {};
 
   function parseWordList(rawText) {
     return (rawText || '')
@@ -71,110 +50,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return result;
   }
 
-  function clampNumber(value, min, max, fallback) {
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return fallback;
-    return Math.max(min, Math.min(max, Math.round(parsed)));
-  }
-
-  function toHexColor(colorStr) {
-    const trimmed = (colorStr || '').trim();
-    if (!trimmed) return null;
-    if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase();
-    if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
-      return '#' + trimmed.slice(1).split('').map((c) => c + c).join('').toLowerCase();
-    }
-
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-
-    ctx.fillStyle = '#010203';
-    ctx.fillStyle = trimmed;
-    const firstPass = ctx.fillStyle;
-
-    ctx.fillStyle = '#040506';
-    ctx.fillStyle = trimmed;
-    const secondPass = ctx.fillStyle;
-
-    if (firstPass === '#010203' && secondPass === '#040506') {
-      return null;
-    }
-    return /^#[0-9a-f]{6}$/i.test(firstPass) ? firstPass : null;
-  }
-
-  function isValidCssColor(colorStr) {
-    const trimmed = (colorStr || '').trim();
-    if (!trimmed) return false;
-    if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
-      return CSS.supports('color', trimmed);
-    }
-    return toHexColor(trimmed) !== null;
-  }
-
-  function colorWithTransparency(color, transparencyPercent) {
-    const clamped = Math.max(0, Math.min(100, Number(transparencyPercent) || 0));
-    const alpha = Math.max(0, Math.min(1, 1 - clamped / 100));
-    const hex = toHexColor(color);
-    if (hex) {
-      const num = parseInt(hex.slice(1), 16);
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-      return `rgba(${r}, ${g}, ${b}, ${Number(alpha.toFixed(2))})`;
-    }
-    const opacityPercent = Math.round(alpha * 100);
-    return `color-mix(in srgb, ${color} ${opacityPercent}%, transparent)`;
-  }
-
-  function getValidatedColor(inputEl, fallbackHex) {
-    const raw = inputEl.value.trim();
-    return isValidCssColor(raw) ? raw : fallbackHex;
-  }
-
   function updatePreview() {
-    const style = censorStyleSelect.value;
+    const censorStyle = censorStyleSelect.value;
     const revealMode = revealModeSelect.value;
-    const masked = PREVIEW_TEXT[style] || '*******';
-    const original = PREVIEW_ORIGINAL[style] || 'spoiler';
-
     if (revealMode === 'none') {
       previewPinned = false;
     }
+    applyPreviewStyles(stylePreview, currentStyleState, {
+      censorStyle,
+      revealMode,
+      pinned: previewPinned
+    });
+  }
 
-    stylePreview.textContent = previewPinned ? original : masked;
-    stylePreview.style.cursor =
-      revealMode === 'click' || revealMode === 'both'
-        ? 'pointer'
-        : (revealMode === 'hover' ? 'help' : 'default');
-    stylePreview.style.fontWeight = censorBoldCheckbox.checked ? 'bold' : 'normal';
-    stylePreview.style.fontStyle = censorItalicCheckbox.checked ? 'italic' : 'normal';
-
-    if (fontSizeEnabledCheckbox.checked) {
-      const size = clampNumber(fontSizeInput.value, 8, 100, DEFAULT_FONT_SIZE);
-      stylePreview.style.fontSize = `${size}px`;
-    } else {
-      stylePreview.style.fontSize = '13px';
-    }
-
-    if (textColorEnabledCheckbox.checked) {
-      stylePreview.style.color = getValidatedColor(textColorInput, textColorPicker.value);
-    } else {
-      stylePreview.style.color = '#333';
-    }
-
-    const transparency = clampNumber(bgTransparencyRange.value, 0, 100, 0);
-    bgTransparencyValue.textContent = `${transparency}%`;
-
-    if (bgColorEnabledCheckbox.checked) {
-      const bgColor = getValidatedColor(bgColorInput, bgColorPicker.value);
-      const padding = clampNumber(bgPaddingInput.value, 0, 50, DEFAULT_BG_PADDING);
-      stylePreview.style.backgroundColor = colorWithTransparency(bgColor, transparency);
-      stylePreview.style.padding = `${padding}px`;
-    } else {
-      stylePreview.style.backgroundColor = 'transparent';
-      stylePreview.style.padding = '0';
-    }
+  function refreshStyleSummary() {
+    const summary = summarizeStyleSettings(currentStyleState);
+    styleSummaryText.textContent = summary.title;
+    styleSummaryMeta.textContent = summary.meta;
   }
 
   function showStatus(message, isError = false) {
@@ -189,25 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function collectSettings() {
-    const words = parseWordList(wordListTextarea.value);
-
-    const textColorValue = getValidatedColor(textColorInput, textColorPicker.value);
-    const bgColorValue = getValidatedColor(bgColorInput, bgColorPicker.value);
-    const fontSize = clampNumber(fontSizeInput.value, 8, 100, DEFAULT_FONT_SIZE);
-    const bgPadding = clampNumber(bgPaddingInput.value, 0, 50, DEFAULT_BG_PADDING);
     return {
-      blockedWords: words,
+      blockedWords: parseWordList(wordListTextarea.value),
       censorStyle: censorStyleSelect.value || 'full',
-      censorBold: censorBoldCheckbox.checked,
-      censorItalic: censorItalicCheckbox.checked,
-      censorFontSizeEnabled: fontSizeEnabledCheckbox.checked,
-      censorFontSize: fontSize,
-      censorColor: textColorEnabledCheckbox.checked ? textColorValue : 'default',
-      censorTextColorValue: textColorValue,
-      censorBgEnabled: bgColorEnabledCheckbox.checked,
-      censorBgColor: bgColorValue,
-      censorBgTransparency: clampNumber(bgTransparencyRange.value, 0, 100, 0),
-      censorBgPadding: bgPadding,
       censorRevealMode: revealModeSelect.value || 'none'
     };
   }
@@ -234,79 +110,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }, delay);
   }
 
-  function bindColorControls({
-    enabledCheckbox,
-    pickerEl,
-    textInputEl,
-    defaultHex
-  }) {
-    pickerEl.addEventListener('input', () => {
-      textInputEl.value = pickerEl.value;
-      textInputEl.classList.remove('invalid');
-      enabledCheckbox.checked = true;
-      updatePreview();
-      scheduleAutoSave(80);
-    });
-
-    textInputEl.addEventListener('input', () => {
-      const val = textInputEl.value.trim();
-      if (isValidCssColor(val)) {
-        textInputEl.classList.remove('invalid');
-        const hex = toHexColor(val);
-        if (hex) {
-          pickerEl.value = hex;
-        }
-        enabledCheckbox.checked = true;
-        updatePreview();
-        scheduleAutoSave(150);
-      } else {
-        textInputEl.classList.toggle('invalid', val.length > 0);
-      }
-    });
-
-    textInputEl.addEventListener('blur', () => {
-      const val = textInputEl.value.trim();
-      if (!val || !isValidCssColor(val)) {
-        textInputEl.value = pickerEl.value || defaultHex;
-        textInputEl.classList.remove('invalid');
-        updatePreview();
-      }
-    });
-
-    enabledCheckbox.addEventListener('change', () => {
-      updatePreview();
-      saveSettings('Tersimpan otomatis & diterapkan!');
-    });
-  }
-
-  async function refreshPresetSummary(dataOverride) {
+  async function refreshAdvanceSummary(dataOverride) {
     const data = dataOverride || await new Promise((resolve) => {
       chrome.storage.local.get(
-        ['enabledPresetFiles', 'remotePresetCatalog', 'remotePresetWords', 'remotePresetUpdatedAt'],
+        ['enabledPresetFiles', 'customSensorLists', 'remotePresetCatalog', 'remotePresetWords', 'remotePresetUpdatedAt'],
         resolve
       );
     });
 
-    if (!window.SensorPresets) return;
-    const presets = await window.SensorPresets.buildPresetCatalog(
-      data.remotePresetCatalog,
-      data.remotePresetWords
-    );
-    const hasSavedSelection = Array.isArray(data.enabledPresetFiles);
-    const enabledSet = new Set(hasSavedSelection ? data.enabledPresetFiles : []);
-    const activePresets = presets.filter((p) =>
-      hasSavedSelection ? enabledSet.has(p.file) : Boolean(p.defaultEnabled)
-    );
+    const customLists = Array.isArray(data.customSensorLists) ? data.customSensorLists : [];
+    const activeCustom = customLists.filter((item) => item && item.enabled);
 
-    if (activePresets.length === 0) {
-      presetSummaryText.textContent = 'Tidak ada yang aktif';
-      presetSummaryMeta.textContent = `${presets.length} file tersedia`;
+    let activePresets = [];
+    let totalPresets = 0;
+    if (window.SensorPresets) {
+      const presets = await window.SensorPresets.buildPresetCatalog(
+        data.remotePresetCatalog,
+        data.remotePresetWords
+      );
+      totalPresets = presets.length;
+      const hasSavedSelection = Array.isArray(data.enabledPresetFiles);
+      const enabledSet = new Set(hasSavedSelection ? data.enabledPresetFiles : []);
+      activePresets = presets.filter((p) =>
+        hasSavedSelection ? enabledSet.has(p.file) : Boolean(p.defaultEnabled)
+      );
+    }
+
+    const presetWords = activePresets.reduce((sum, p) => sum + (p.wordCount || 0), 0);
+    const customWords = activeCustom.reduce(
+      (sum, item) => sum + (Array.isArray(item.words) ? item.words.length : 0),
+      0
+    );
+    const totalWords = presetWords + customWords;
+
+    advanceSummaryText.textContent = `${activePresets.length}/${totalPresets} default • ${activeCustom.length}/${customLists.length} custom aktif`;
+
+    const activeNames = [
+      ...activePresets.map((p) => p.label),
+      ...activeCustom.map((c) => c.title)
+    ];
+
+    if (activeNames.length === 0) {
+      advanceSummaryMeta.textContent = 'Belum ada daftar sensor advance aktif';
     } else {
-      const totalWords = activePresets.reduce((sum, p) => sum + (p.wordCount || 0), 0);
-      presetSummaryText.textContent = `${activePresets.length} dari ${presets.length} file aktif`;
-      presetSummaryMeta.textContent = activePresets.map((p) => p.label).join(', ') +
+      advanceSummaryMeta.textContent = activeNames.join(', ') +
         (totalWords > 0 ? ` (${totalWords} kata)` : '');
     }
+  }
+
+  function applyStyleStateFromStorage(data) {
+    for (const key of STYLE_STORAGE_KEYS) {
+      if (key in data) {
+        currentStyleState[key] = data[key];
+      }
+    }
+    refreshStyleSummary();
+    updatePreview();
   }
 
   // Ambil pengaturan yang sudah tersimpan saat popup dibuka
@@ -314,21 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
     [
       'blockedWords',
       'enabledPresetFiles',
+      'customSensorLists',
       'remotePresetCatalog',
       'remotePresetWords',
       'remotePresetUpdatedAt',
       'censorStyle',
-      'censorBold',
-      'censorItalic',
-      'censorFontSizeEnabled',
-      'censorFontSize',
-      'censorColor',
-      'censorTextColorValue',
-      'censorBgEnabled',
-      'censorBgColor',
-      'censorBgTransparency',
-      'censorBgPadding',
-      'censorRevealMode'
+      'censorRevealMode',
+      ...STYLE_STORAGE_KEYS
     ],
     (result) => {
       if (result.blockedWords && Array.isArray(result.blockedWords)) {
@@ -336,50 +187,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       censorStyleSelect.value = result.censorStyle || 'full';
-      censorBoldCheckbox.checked = Boolean(result.censorBold);
-      censorItalicCheckbox.checked = Boolean(result.censorItalic);
-
-      fontSizeEnabledCheckbox.checked = Boolean(result.censorFontSizeEnabled);
-      fontSizeInput.value = String(
-        clampNumber(result.censorFontSize, 8, 100, DEFAULT_FONT_SIZE)
-      );
-
-      const savedTextColor = result.censorColor || 'default';
-      const isTextColorActive = savedTextColor !== 'default';
-      const displayTextColor = isTextColorActive
-        ? savedTextColor
-        : (result.censorTextColorValue || DEFAULT_TEXT_COLOR);
-
-      textColorEnabledCheckbox.checked = isTextColorActive;
-      textColorInput.value = displayTextColor;
-      const textHex = toHexColor(displayTextColor);
-      if (textHex) {
-        textColorPicker.value = textHex;
-      }
-
-      const savedBgColor = result.censorBgColor || DEFAULT_BG_COLOR;
-      bgColorEnabledCheckbox.checked = Boolean(result.censorBgEnabled);
-      bgColorInput.value = savedBgColor;
-      const bgHex = toHexColor(savedBgColor);
-      if (bgHex) {
-        bgColorPicker.value = bgHex;
-      }
-
-      bgTransparencyRange.value = String(
-        clampNumber(result.censorBgTransparency, 0, 100, 0)
-      );
-      bgPaddingInput.value = String(
-        clampNumber(result.censorBgPadding, 0, 50, DEFAULT_BG_PADDING)
-      );
       revealModeSelect.value = result.censorRevealMode || 'none';
 
-      updatePreview();
-      refreshPresetSummary(result);
+      applyStyleStateFromStorage(result);
+      refreshAdvanceSummary(result);
 
       if (window.SensorPresets) {
         window.SensorPresets.maybeAutoSyncPresets(result.remotePresetUpdatedAt).then((synced) => {
           if (synced && synced.hasChanged) {
-            refreshPresetSummary();
+            refreshAdvanceSummary();
           }
         });
       }
@@ -408,32 +224,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  presetSettingBtn.addEventListener('click', () => {
+  function openExtensionPopupWindow(pageName, windowName, width, height) {
     if (typeof chrome !== 'undefined' && chrome.windows && chrome.windows.create && chrome.runtime && chrome.runtime.getURL) {
       chrome.windows.create({
-        url: chrome.runtime.getURL('presets.html'),
+        url: chrome.runtime.getURL(pageName),
         type: 'popup',
-        width: 420,
-        height: 500
+        width,
+        height
       });
     } else if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
-      window.open(chrome.runtime.getURL('presets.html'), 'sensorKataPresets', 'width=420,height=500');
+      window.open(chrome.runtime.getURL(pageName), windowName, `width=${width},height=${height}`);
     }
+  }
+
+  advanceSettingBtn.addEventListener('click', () => {
+    openExtensionPopupWindow('presets.html', 'sensorKataAdvance', 440, 560);
+  });
+
+  styleSettingBtn.addEventListener('click', () => {
+    openExtensionPopupWindow('style-settings.html', 'sensorKataStyle', 360, 520);
   });
 
   importBtn.addEventListener('click', () => {
-    // Buka jendela khusus agar popup ekstensi tidak tertutup otomatis saat file picker OS muncul
-    if (typeof chrome !== 'undefined' && chrome.windows && chrome.windows.create && chrome.runtime && chrome.runtime.getURL) {
-      chrome.windows.create({
-        url: chrome.runtime.getURL('import.html'),
-        type: 'popup',
-        width: 380,
-        height: 375
-      });
-    } else {
-      importFileInput.value = '';
-      importFileInput.click();
-    }
+    openExtensionPopupWindow('import.html', 'sensorKataImport', 380, 375);
   });
 
   importFileInput.addEventListener('change', () => {
@@ -485,8 +298,24 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isSelfSaving && changes.blockedWords && Array.isArray(changes.blockedWords.newValue)) {
         wordListTextarea.value = changes.blockedWords.newValue.join('\n');
       }
-      if (changes.enabledPresetFiles || changes.remotePresetCatalog || changes.remotePresetWords) {
-        refreshPresetSummary();
+      if (
+        changes.enabledPresetFiles ||
+        changes.remotePresetCatalog ||
+        changes.remotePresetWords ||
+        changes.customSensorLists
+      ) {
+        refreshAdvanceSummary();
+      }
+      let hasStyleChange = false;
+      for (const key of STYLE_STORAGE_KEYS) {
+        if (changes[key]) {
+          currentStyleState[key] = changes[key].newValue;
+          hasStyleChange = true;
+        }
+      }
+      if (hasStyleChange) {
+        refreshStyleSummary();
+        updatePreview();
       }
     });
   }
@@ -494,67 +323,6 @@ document.addEventListener('DOMContentLoaded', () => {
   censorStyleSelect.addEventListener('change', () => {
     updatePreview();
     saveSettings('Tersimpan otomatis & diterapkan!');
-  });
-
-  censorBoldCheckbox.addEventListener('change', () => {
-    updatePreview();
-    saveSettings('Tersimpan otomatis & diterapkan!');
-  });
-
-  censorItalicCheckbox.addEventListener('change', () => {
-    updatePreview();
-    saveSettings('Tersimpan otomatis & diterapkan!');
-  });
-
-  fontSizeEnabledCheckbox.addEventListener('change', () => {
-    updatePreview();
-    saveSettings('Tersimpan otomatis & diterapkan!');
-  });
-
-  fontSizeInput.addEventListener('input', () => {
-    fontSizeEnabledCheckbox.checked = true;
-    updatePreview();
-    scheduleAutoSave(150);
-  });
-
-  fontSizeInput.addEventListener('blur', () => {
-    fontSizeInput.value = String(
-      clampNumber(fontSizeInput.value, 8, 100, DEFAULT_FONT_SIZE)
-    );
-    updatePreview();
-  });
-
-  bindColorControls({
-    enabledCheckbox: textColorEnabledCheckbox,
-    pickerEl: textColorPicker,
-    textInputEl: textColorInput,
-    defaultHex: DEFAULT_TEXT_COLOR
-  });
-
-  bindColorControls({
-    enabledCheckbox: bgColorEnabledCheckbox,
-    pickerEl: bgColorPicker,
-    textInputEl: bgColorInput,
-    defaultHex: DEFAULT_BG_COLOR
-  });
-
-  bgTransparencyRange.addEventListener('input', () => {
-    bgColorEnabledCheckbox.checked = true;
-    updatePreview();
-    scheduleAutoSave(80);
-  });
-
-  bgPaddingInput.addEventListener('input', () => {
-    bgColorEnabledCheckbox.checked = true;
-    updatePreview();
-    scheduleAutoSave(150);
-  });
-
-  bgPaddingInput.addEventListener('blur', () => {
-    bgPaddingInput.value = String(
-      clampNumber(bgPaddingInput.value, 0, 50, DEFAULT_BG_PADDING)
-    );
-    updatePreview();
   });
 
   revealModeSelect.addEventListener('change', () => {

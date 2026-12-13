@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Style Teks</title>
+  <link rel="icon" href="icons/icon32.png" type="image/png">
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .header img {
+      width: 22px;
+      height: 22px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .subtitle {
+      margin: 0 0 12px 0;
+      font-size: 12px;
+      color: #666;
+    }
+    .setting-group {
+      margin-top: 12px;
+    }
+    .setting-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 5px;
+    }
+    .text-style-row {
+      display: flex;
+      gap: 8px;
+    }
+    .checkbox-option {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background-color: #fff;
+      border: 1px solid #d5d5d5;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      user-select: none;
+    }
+    .checkbox-option:hover {
+      border-color: #1a73e8;
+    }
+    .checkbox-option input[type="checkbox"] {
+      margin: 0;
+      cursor: pointer;
+    }
+    .color-controls, .inline-setting-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #fff;
+      border: 1px solid #d5d5d5;
+      border-radius: 4px;
+      padding: 5px 8px;
+    }
+    .color-enable {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .color-enable input[type="checkbox"] {
+      margin: 0;
+      cursor: pointer;
+    }
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      padding: 1px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background-color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    input[type="text"], input[type="number"] {
+      padding: 6px 8px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background-color: #fff;
+      font-size: 12px;
+      color: #333;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+    .color-text-input {
+      flex: 1;
+      min-width: 0;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+    .color-text-input.invalid {
+      border-color: #d93025;
+      background-color: #fff8f7;
+    }
+    .sub-setting-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 5px 8px;
+      background-color: #fff;
+      border: 1px solid #d5d5d5;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .sub-setting-row label {
+      color: #555;
+      white-space: nowrap;
+    }
+    .sub-setting-row input[type="range"] {
+      flex: 1;
+      margin: 0;
+      cursor: pointer;
+    }
+    .transparency-value {
+      min-width: 34px;
+      text-align: right;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 11px;
+      color: #444;
+    }
+    .number-input {
+      width: 72px;
+      text-align: right;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+    .unit-label {
+      font-size: 12px;
+      color: #666;
+    }
+    .spacer {
+      flex: 1;
+    }
+    .preview-box {
+      margin-top: 14px;
+      padding: 8px 10px;
+      background-color: #fff;
+      border: 1px dashed #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #555;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #stylePreview {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      border-radius: 3px;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #188038;
+      text-align: center;
+      font-weight: 600;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="Icon">
+    <h3>Style Teks</h3>
+  </div>
+  <p class="subtitle">Atur tampilan teks kata yang disensor (tersimpan otomatis):</p>
+
+  <div class="setting-group">
+    <span class="setting-label">Gaya Teks:</span>
+    <div class="text-style-row">
+      <label class="checkbox-option">
+        <input type="checkbox" id="censorBold">
+        <strong>Bold</strong>
+      </label>
+      <label class="checkbox-option">
+        <input type="checkbox" id="censorItalic">
+        <em>Italic</em>
+      </label>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <span class="setting-label">Ukuran Teks Sensor:</span>
+    <div class="inline-setting-row">
+      <label class="color-enable">
+        <input type="checkbox" id="fontSizeEnabled">
+        <span>Aktif</span>
+      </label>
+      <span class="spacer"></span>
+      <input type="number" id="fontSizeInput" class="number-input" min="8" max="100" step="1" value="14">
+      <span class="unit-label">px</span>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <span class="setting-label">Warna Teks Sensor:</span>
+    <div class="color-controls">
+      <label class="color-enable">
+        <input type="checkbox" id="textColorEnabled">
+        <span>Aktif</span>
+      </label>
+      <input type="color" id="textColorPicker" value="#d93025" title="Pilih warna teks">
+      <input type="text" id="textColorInput" class="color-text-input" value="#d93025" placeholder="#d93025 / red">
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <span class="setting-label">Warna Background Teks:</span>
+    <div class="color-controls">
+      <label class="color-enable">
+        <input type="checkbox" id="bgColorEnabled">
+        <span>Aktif</span>
+      </label>
+      <input type="color" id="bgColorPicker" value="#fff59d" title="Pilih warna background">
+      <input type="text" id="bgColorInput" class="color-text-input" value="#fff59d" placeholder="#fff59d / yellow">
+    </div>
+    <div class="sub-setting-row">
+      <label for="bgTransparency">Transparansi</label>
+      <input type="range" id="bgTransparency" min="0" max="100" value="0">
+      <span id="bgTransparencyValue" class="transparency-value">0%</span>
+    </div>
+    <div class="sub-setting-row">
+      <label for="bgPadding">Padding Background</label>
+      <span class="spacer"></span>
+      <input type="number" id="bgPadding" class="number-input" min="0" max="50" step="1" value="2">
+      <span class="unit-label">px</span>
+    </div>
+  </div>
+
+  <div class="preview-box">
+    <span>Pratinjau:</span>
+    <span id="stylePreview">*******</span>
+  </div>
+
+  <div id="status"></div>
+
+  <script src="style-helpers.js"></script>
+  <script src="style-settings.js"></script>
+</body>
+</html>
