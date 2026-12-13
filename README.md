@@ -9,14 +9,20 @@
 </p>
 
 <p align="center">
-  <strong>Author:</strong> Abdi Syahputra Harahap
+  <strong>Author:</strong> Abdi Syahputra Harahap<br>
+  <a href="https://github.com/maskodingku/Sensor-Kata-Otomatis">https://github.com/maskodingku/Sensor-Kata-Otomatis</a>
 </p>
 
 ---
 
 ## Fitur Utama
 
-- **Daftar Kata Fleksibel**: Masukkan kata atau frasa yang ingin disensor (pisahkan dengan baris baru atau koma).
+- **Sensor Default (`teks-sensor`) & Sinkronisasi Repo**:
+  - Aktif otomatis sejak dipasang dengan daftar kata sensor Bahasa Indonesia (`415` kata di `teks-sensor/list-teks-sensor-ID.txt`).
+  - Jendela **Setting** khusus untuk mengaktifkan/menonaktifkan tiap file daftar sensor per negara/kategori.
+  - Tombol **Cek Update List File Sensor** (serta sinkronisasi otomatis berkala) untuk memperbarui daftar kata & file baru langsung dari repository GitHub tanpa perlu memasang ulang ekstensi.
+  - Tombol **View** di tiap file sensor untuk melihat, mencari kata, menyalin (**Copy**), dan mengunduh (**Download `.txt`**).
+- **Daftar Kata Kustom Fleksibel**: Tambahkan kata atau frasa tambahan (pisahkan dengan baris baru atau koma).
 - **Auto-Save & Update Langsung**: Setiap perubahan pengaturan tersimpan otomatis dan langsung diterapkan ke halaman web yang sudah terbuka tanpa perlu reload.
 - **3 Pilihan Pola Sensor**:
   - `x*****x` — menampilkan huruf awal & akhir
@@ -31,13 +37,13 @@
 - **Impor & Ekspor `.txt`**:
   - Impor dari file `.txt` (pilih file atau drag & drop) dengan mode **Gabungkan** atau **Ganti semua**
   - Impor langsung dari URL teks mentah (`.txt`)
-  - Ekspor daftar kata ke `daftar-kata-sensor-<timestamp>.txt`
+  - Ekspor daftar kata kustom ke `daftar-kata-sensor-<timestamp>.txt`
 
 ---
 
 ## Cara Pasang di Google Chrome (Gratis via GitHub Releases)
 
-1. Buka halaman **[Releases](https://github.com/maskodingku/Sensor-Kata-Otomatis/releases)** lalu unduh file `.zip` rilis terbaru (misalnya `sensor-kata-otomatis-v1.1.zip`).
+1. Buka halaman **[Releases](https://github.com/maskodingku/Sensor-Kata-Otomatis/releases)** lalu unduh file `.zip` rilis terbaru (misalnya `sensor-kata-otomatis-v1.3.0.zip`).
 2. Ekstrak file `.zip` tersebut ke sebuah folder di komputer Anda (jangan hapus folder ini setelah dipasang).
 3. Buka Google Chrome, lalu ketik alamat berikut di address bar:
    ```text
@@ -49,16 +55,16 @@
 
 ---
 
-## Daftar Kata Siap Pakai (Impor via URL Raw GitHub)
+## Penggunaan Daftar Kata Sensor
 
-Tersedia daftar kata sensor Bahasa Indonesia di [teks-sensor/list-teks-sensor-ID.txt](teks-sensor/list-teks-sensor-ID.txt) yang dapat langsung diimpor ke ekstensi:
-
-1. Buka popup **Sensor Kata Otomatis** di toolbar Chrome.
-2. Klik tombol **Impor (.txt)**, lalu pilih mode **Gabungkan** atau **Ganti semua**.
-3. Pada bagian **Impor dari URL (.txt)**, masukkan URL raw berikut lalu klik **Impor URL**:
-   ```text
-   https://raw.githubusercontent.com/maskodingku/Sensor-Kata-Otomatis/main/teks-sensor/list-teks-sensor-ID.txt
-   ```
+- **Pakai Sensor Bawaan (Tanpa Impor Manual)**:
+  - Daftar Bahasa Indonesia ([teks-sensor/list-teks-sensor-ID.txt](teks-sensor/list-teks-sensor-ID.txt)) sudah aktif secara default.
+  - Klik **Setting** pada bagian **Sensor Default (Folder teks-sensor)** untuk mengaktifkan/menonaktifkan file sensor, melihat/menyalin/mengunduh daftar kata (**View**), atau mengambil pembaruan terbaru dari GitHub (**Cek Update List File Sensor**).
+- **Impor dari URL Raw / Eksternal (Opsional)**:
+  - Jika ingin mengimpor daftar kata tambahan ke kolom daftar kata kustom, klik **Impor (.txt)** lalu masukkan URL raw `.txt` pada bagian **Impor dari URL (.txt)**, misalnya:
+    ```text
+    https://raw.githubusercontent.com/maskodingku/Sensor-Kata-Otomatis/main/teks-sensor/list-teks-sensor-ID.txt
+    ```
 
 ---
 
@@ -66,7 +72,8 @@ Tersedia daftar kata sensor Bahasa Indonesia di [teks-sensor/list-teks-sensor-ID
 
 - `manifest.json` — Konfigurasi ekstensi Chrome (Manifest V3)
 - `content.js` — Skrip penyensoran teks halaman web & pemantau perubahan DOM/storage
-- `popup.html` & `popup.js` — Antarmuka pengaturan ekstensi
+- `popup.html` & `popup.js` — Antarmuka utama pengaturan ekstensi
+- `presets.html`, `presets.js` & `presets-shared.js` — Jendela pengaturan sensor default, viewer kata, dan sinkronisasi dari repository GitHub
 - `import.html` & `import.js` — Jendela impor daftar kata `.txt` (file & URL)
 - `icons/` — Ikon ekstensi (`16`, `32`, `48`, `128` px)
-- `teks-sensor/` — Kumpulan daftar kata sensor siap pakai (`list-teks-sensor-ID.txt`)
+- `teks-sensor/` — Kumpulan daftar kata sensor bawaan (`presets.json` & `list-teks-sensor-ID.txt`)

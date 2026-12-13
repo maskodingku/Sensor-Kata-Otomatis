@@ -277,6 +277,15 @@
       font-size: 11px;
       color: #777;
       text-align: center;
+      line-height: 1.5;
+    }
+    .repo-link {
+      color: #1a73e8;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .repo-link:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -392,7 +401,10 @@
 
   <button id="saveBtn">Simpan Pengaturan</button>
   <div id="status"></div>
-  <div class="author">Author: Abdi Syahputra Harahap</div>
+  <div class="author">
+    <div>Author: Abdi Syahputra Harahap</div>
+    <a class="repo-link" href="https://github.com/maskodingku/Sensor-Kata-Otomatis" target="_blank" rel="noopener noreferrer">https://github.com/maskodingku/Sensor-Kata-Otomatis</a>
+  </div>
 
   <script src="presets-shared.js"></script>
   <script src="popup.js"></script>

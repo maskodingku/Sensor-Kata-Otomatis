@@ -244,11 +244,32 @@
     return syncPresetsFromRemote().catch(() => null);
   }
 
+  async function getPresetWords(filePath, remoteWordsMap) {
+    if (remoteWordsMap && Array.isArray(remoteWordsMap[filePath])) {
+      return remoteWordsMap[filePath];
+    }
+    if (
+      isSafePresetPath(filePath) &&
+      typeof chrome !== 'undefined' &&
+      chrome.runtime &&
+      chrome.runtime.getURL &&
+      typeof fetch === 'function'
+    ) {
+      const res = await fetch(chrome.runtime.getURL(filePath));
+      if (res.ok) {
+        const text = await res.text();
+        return parseWordList(text);
+      }
+    }
+    return [];
+  }
+
   global.SensorPresets = {
     REMOTE_BASE_URL,
     parseWordList,
     formatPresetLabel,
     buildPresetCatalog,
+    getPresetWords,
     syncPresetsFromRemote,
     maybeAutoSyncPresets
   };
