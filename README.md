@@ -49,6 +49,19 @@
 
 ---
 
+## Daftar Kata Siap Pakai (Impor via URL Raw GitHub)
+
+Tersedia daftar kata sensor Bahasa Indonesia di [teks-sensor/list-teks-sensor-ID.txt](teks-sensor/list-teks-sensor-ID.txt) yang dapat langsung diimpor ke ekstensi:
+
+1. Buka popup **Sensor Kata Otomatis** di toolbar Chrome.
+2. Klik tombol **Impor (.txt)**, lalu pilih mode **Gabungkan** atau **Ganti semua**.
+3. Pada bagian **Impor dari URL (.txt)**, masukkan URL raw berikut lalu klik **Impor URL**:
+   ```text
+   https://raw.githubusercontent.com/maskodingku/Sensor-Kata-Otomatis/main/teks-sensor/list-teks-sensor-ID.txt
+   ```
+
+---
+
 ## Struktur Proyek
 
 - `manifest.json` — Konfigurasi ekstensi Chrome (Manifest V3)
@@ -56,3 +69,4 @@
 - `popup.html` & `popup.js` — Antarmuka pengaturan ekstensi
 - `import.html` & `import.js` — Jendela impor daftar kata `.txt` (file & URL)
 - `icons/` — Ikon ekstensi (`16`, `32`, `48`, `128` px)
+- `teks-sensor/` — Kumpulan daftar kata sensor siap pakai (`list-teks-sensor-ID.txt`)
