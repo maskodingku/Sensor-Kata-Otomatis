@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sensor Kata Otomatis",
-  "version": "1.1",
+  "version": "1.2",
   "author": "Abdi Syahputra Harahap",
   "homepage_url": "https://github.com/maskodingku/Sensor-Kata-Otomatis",
   "description": "Menyembunyikan dan mengubah kata-kata tertentu di halaman web sesuai tampilan sensor pilihan",
@@ -28,6 +28,12 @@
       "matches": ["<all_urls>"],
       "js": ["content.js"],
       "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["teks-sensor/*.txt", "teks-sensor/presets.json"],
+      "matches": ["<all_urls>"]
     }
   ]
 }

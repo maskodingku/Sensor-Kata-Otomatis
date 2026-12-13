@@ -3,6 +3,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const importBtn = document.getElementById('importBtn');
   const exportBtn = document.getElementById('exportBtn');
   const importFileInput = document.getElementById('importFileInput');
+  const presetSummaryText = document.getElementById('presetSummaryText');
+  const presetSummaryMeta = document.getElementById('presetSummaryMeta');
+  const presetSettingBtn = document.getElementById('presetSettingBtn');
   const censorStyleSelect = document.getElementById('censorStyle');
   const censorBoldCheckbox = document.getElementById('censorBold');
   const censorItalicCheckbox = document.getElementById('censorItalic');
@@ -192,7 +195,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const bgColorValue = getValidatedColor(bgColorInput, bgColorPicker.value);
     const fontSize = clampNumber(fontSizeInput.value, 8, 100, DEFAULT_FONT_SIZE);
     const bgPadding = clampNumber(bgPaddingInput.value, 0, 50, DEFAULT_BG_PADDING);
-
     return {
       blockedWords: words,
       censorStyle: censorStyleSelect.value || 'full',
@@ -277,10 +279,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  async function refreshPresetSummary(dataOverride) {
+    const data = dataOverride || await new Promise((resolve) => {
+      chrome.storage.local.get(
+        ['enabledPresetFiles', 'remotePresetCatalog', 'remotePresetWords', 'remotePresetUpdatedAt'],
+        resolve
+      );
+    });
+
+    if (!window.SensorPresets) return;
+    const presets = await window.SensorPresets.buildPresetCatalog(
+      data.remotePresetCatalog,
+      data.remotePresetWords
+    );
+    const hasSavedSelection = Array.isArray(data.enabledPresetFiles);
+    const enabledSet = new Set(hasSavedSelection ? data.enabledPresetFiles : []);
+    const activePresets = presets.filter((p) =>
+      hasSavedSelection ? enabledSet.has(p.file) : Boolean(p.defaultEnabled)
+    );
+
+    if (activePresets.length === 0) {
+      presetSummaryText.textContent = 'Tidak ada yang aktif';
+      presetSummaryMeta.textContent = `${presets.length} file tersedia`;
+    } else {
+      const totalWords = activePresets.reduce((sum, p) => sum + (p.wordCount || 0), 0);
+      presetSummaryText.textContent = `${activePresets.length} dari ${presets.length} file aktif`;
+      presetSummaryMeta.textContent = activePresets.map((p) => p.label).join(', ') +
+        (totalWords > 0 ? ` (${totalWords} kata)` : '');
+    }
+  }
+
   // Ambil pengaturan yang sudah tersimpan saat popup dibuka
   chrome.storage.local.get(
     [
       'blockedWords',
+      'enabledPresetFiles',
+      'remotePresetCatalog',
+      'remotePresetWords',
+      'remotePresetUpdatedAt',
       'censorStyle',
       'censorBold',
       'censorItalic',
@@ -338,6 +374,15 @@ document.addEventListener('DOMContentLoaded', () => {
       revealModeSelect.value = result.censorRevealMode || 'none';
 
       updatePreview();
+      refreshPresetSummary(result);
+
+      if (window.SensorPresets) {
+        window.SensorPresets.maybeAutoSyncPresets(result.remotePresetUpdatedAt).then((synced) => {
+          if (synced && synced.hasChanged) {
+            refreshPresetSummary();
+          }
+        });
+      }
     }
   );
 
@@ -362,6 +407,19 @@ document.addEventListener('DOMContentLoaded', () => {
       showStatus('Gagal membaca file .txt.', true);
     }
   }
+
+  presetSettingBtn.addEventListener('click', () => {
+    if (typeof chrome !== 'undefined' && chrome.windows && chrome.windows.create && chrome.runtime && chrome.runtime.getURL) {
+      chrome.windows.create({
+        url: chrome.runtime.getURL('presets.html'),
+        type: 'popup',
+        width: 420,
+        height: 500
+      });
+    } else if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
+      window.open(chrome.runtime.getURL('presets.html'), 'sensorKataPresets', 'width=420,height=500');
+    }
+  });
 
   importBtn.addEventListener('click', () => {
     // Buka jendela khusus agar popup ekstensi tidak tertutup otomatis saat file picker OS muncul
@@ -423,9 +481,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== 'local' || isSelfSaving) return;
-      if (changes.blockedWords && Array.isArray(changes.blockedWords.newValue)) {
+      if (areaName !== 'local') return;
+      if (!isSelfSaving && changes.blockedWords && Array.isArray(changes.blockedWords.newValue)) {
         wordListTextarea.value = changes.blockedWords.newValue.join('\n');
+      }
+      if (changes.enabledPresetFiles || changes.remotePresetCatalog || changes.remotePresetWords) {
+        refreshPresetSummary();
       }
     });
   }

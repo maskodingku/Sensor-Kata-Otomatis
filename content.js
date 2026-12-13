@@ -61,6 +61,9 @@ const originalTextMap = new WeakMap();
 
 const SETTING_KEYS = [
   'blockedWords',
+  'enabledPresetFiles',
+  'remotePresetCatalog',
+  'remotePresetWords',
   'censorStyle',
   'censorBold',
   'censorItalic',
@@ -73,6 +76,99 @@ const SETTING_KEYS = [
   'censorBgPadding',
   'censorRevealMode'
 ];
+
+const presetWordsCache = new Map();
+let defaultPresetFilesPromise = null;
+
+function parsePresetWordList(rawText) {
+  return (rawText || '')
+    .split(/[\r\n,]+/)
+    .map((word) => word.trim())
+    .filter((word) => word.length > 0);
+}
+
+function mergeUniqueWords(wordLists) {
+  const seen = new Set();
+  const merged = [];
+  for (const list of wordLists) {
+    if (!Array.isArray(list)) continue;
+    for (const word of list) {
+      const trimmed = (word || '').trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(trimmed);
+      }
+    }
+  }
+  return merged;
+}
+
+async function getDefaultPresetFiles(result) {
+  if (result && Array.isArray(result.remotePresetCatalog) && result.remotePresetCatalog.length > 0) {
+    return result.remotePresetCatalog
+      .filter((item) => item && item.file && item.defaultEnabled)
+      .map((item) => item.file);
+  }
+  if (typeof fetch !== 'function' || typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) {
+    return [];
+  }
+  if (!defaultPresetFilesPromise) {
+    defaultPresetFilesPromise = (async () => {
+      try {
+        const res = await fetch(chrome.runtime.getURL('teks-sensor/presets.json'));
+        if (!res.ok) return [];
+        const list = await res.json();
+        if (!Array.isArray(list)) return [];
+        return list
+          .filter((item) => item && item.file && item.defaultEnabled)
+          .map((item) => item.file);
+      } catch (err) {
+        return [];
+      }
+    })();
+  }
+  return defaultPresetFilesPromise;
+}
+
+async function fetchPresetWords(filePath, remotePresetWords) {
+  if (remotePresetWords && Array.isArray(remotePresetWords[filePath])) {
+    return remotePresetWords[filePath];
+  }
+  if (presetWordsCache.has(filePath)) {
+    return presetWordsCache.get(filePath);
+  }
+  if (typeof fetch !== 'function' || typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) {
+    return [];
+  }
+  try {
+    const res = await fetch(chrome.runtime.getURL(filePath));
+    if (!res.ok) return [];
+    const text = await res.text();
+    const parsed = parsePresetWordList(text);
+    presetWordsCache.set(filePath, parsed);
+    return parsed;
+  } catch (err) {
+    return [];
+  }
+}
+
+async function resolveCombinedWords(result) {
+  const customWords = Array.isArray(result.blockedWords) ? result.blockedWords : [];
+  const presetFiles = Array.isArray(result.enabledPresetFiles)
+    ? result.enabledPresetFiles
+    : await getDefaultPresetFiles(result);
+
+  if (presetFiles.length === 0) {
+    return mergeUniqueWords([customWords]);
+  }
+
+  const presetLists = await Promise.all(
+    presetFiles.map((filePath) => fetchPresetWords(filePath, result.remotePresetWords))
+  );
+  return mergeUniqueWords([...presetLists, customWords]);
+}
 
 const IGNORED_TAGS = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TITLE', 'OPTION', 'SELECT'];
 
@@ -246,9 +342,14 @@ function restoreAllCensoredNodes() {
 }
 
 let activeObserver = null;
+let applyGeneration = 0;
 
-function applySettings(result) {
+async function applySettings(result) {
   if (!document.body) return;
+
+  const generation = ++applyGeneration;
+  const words = await resolveCombinedWords(result);
+  if (generation !== applyGeneration || !document.body) return;
 
   if (activeObserver) {
     activeObserver.disconnect();
@@ -258,7 +359,6 @@ function applySettings(result) {
   // Kembalikan teks asli terlebih dahulu agar perubahan daftar kata atau gaya langsung diterapkan ulang
   restoreAllCensoredNodes();
 
-  const words = result.blockedWords;
   if (!words || words.length === 0) return;
 
   const options = {

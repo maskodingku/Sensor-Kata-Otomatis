@@ -26,9 +26,13 @@ jobs:
             content.js \
             popup.html \
             popup.js \
+            presets-shared.js \
+            presets.html \
+            presets.js \
             import.html \
             import.js \
-            icons/
+            icons/ \
+            teks-sensor/
           echo "ZIP_PATH=dist/${ZIP_NAME}" >> "$GITHUB_ENV"
 
       - name: Create GitHub Release

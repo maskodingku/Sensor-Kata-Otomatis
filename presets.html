@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pengaturan Sensor Default</title>
+  <link rel="icon" href="icons/icon32.png" type="image/png">
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .header img {
+      width: 22px;
+      height: 22px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .subtitle {
+      margin: 0 0 12px 0;
+      font-size: 12px;
+      color: #666;
+    }
+    .update-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      background-color: #fff;
+      border: 1px solid #d5d5d5;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .update-btn {
+      width: 100%;
+      padding: 8px 12px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .update-btn:hover:not(:disabled) {
+      background-color: #1557b0;
+    }
+    .update-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .update-meta {
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .preset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      background-color: #fff;
+      border: 1px solid #d5d5d5;
+      border-radius: 6px;
+    }
+    .preset-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .preset-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preset-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .preset-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background-color: #eef4fd;
+      color: #1a73e8;
+      font-weight: 600;
+    }
+    .preset-badge.remote {
+      background-color: #e6f4ea;
+      color: #188038;
+    }
+    .preset-meta {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #777;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 22px;
+      transition: background-color 0.2s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .switch-slider {
+      background-color: #1a73e8;
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(16px);
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: #188038;
+      min-height: 16px;
+    }
+    #status.error {
+      color: #d93025;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="Icon">
+    <h3>Sensor Default (teks-sensor)</h3>
+  </div>
+  <p class="subtitle">Aktifkan atau nonaktifkan daftar file sensor per negara/kategori:</p>
+
+  <div class="update-bar">
+    <button type="button" id="checkUpdateBtn" class="update-btn">Cek Update List File Sensor</button>
+    <div id="updateMeta" class="update-meta">Memeriksa versi daftar...</div>
+  </div>
+
+  <div id="presetList" class="preset-list"></div>
+  <div id="status"></div>
+
+  <script src="presets-shared.js"></script>
+  <script src="presets.js"></script>
+</body>
+</html>

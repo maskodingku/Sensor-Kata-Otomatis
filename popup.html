@@ -66,6 +66,38 @@
     .secondary-btn:hover {
       background-color: #eef4fd;
     }
+    .preset-summary {
+      flex: 1;
+      min-width: 0;
+    }
+    .preset-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+    }
+    .preset-meta {
+      font-size: 11px;
+      color: #777;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inline-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inline-btn:hover {
+      background-color: #1557b0;
+    }
     .setting-group {
       margin-top: 11px;
     }
@@ -262,6 +294,17 @@
   </div>
 
   <div class="setting-group">
+    <span class="setting-label">Sensor Default (Folder teks-sensor):</span>
+    <div class="inline-setting-row">
+      <div class="preset-summary">
+        <div id="presetSummaryText" class="preset-title">Memuat...</div>
+        <div id="presetSummaryMeta" class="preset-meta">Atur file sensor &amp; cek update</div>
+      </div>
+      <button type="button" id="presetSettingBtn" class="inline-btn">Setting</button>
+    </div>
+  </div>
+
+  <div class="setting-group">
     <label class="setting-label" for="censorStyle">Tampilan Sensor Kata:</label>
     <select id="censorStyle">
       <option value="first_last">x*****x (Awal &amp; akhir)</option>
@@ -351,6 +394,7 @@
   <div id="status"></div>
   <div class="author">Author: Abdi Syahputra Harahap</div>
 
+  <script src="presets-shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
