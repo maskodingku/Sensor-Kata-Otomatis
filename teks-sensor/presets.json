@@ -11,7 +11,7 @@
   },
   {
     "file": "teks-sensor/list-teks-sensor-Narkotika.txt",
-    "label": "Narkotika & Obat Terlarang (ID)",
+    "label": "Narkotika & Obat Terlarang (Global)",
     "defaultEnabled": false
   }
 ]
