@@ -45,6 +45,18 @@ const iconCount = copyFiles(sourceIconsDir, targetIconsDir, (name) =>
   /\.(png|svg|ico)$/i.test(name)
 );
 
+const publicDir = path.join(docsSrcDir, 'public');
+const verificationFiles = fs
+  .readdirSync(docsSrcDir, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && /^google[a-z0-9]+\.html$/i.test(entry.name));
+
+for (const entry of verificationFiles) {
+  fs.copyFileSync(
+    path.join(docsSrcDir, entry.name),
+    path.join(publicDir, entry.name)
+  );
+}
+
 console.log(
-  `[sync-assets] Disalin ${screenshotCount} screenshot dan ${iconCount} ikon ke public/assets/.`
+  `[sync-assets] Disalin ${screenshotCount} screenshot, ${iconCount} ikon, dan ${verificationFiles.length} file verifikasi Google ke public/.`
 );

@@ -4,3 +4,4 @@ dist/
 Thumbs.db
 docs-src/node_modules/
 docs-src/public/assets/
+docs-src/public/google*.html
