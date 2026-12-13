@@ -20,5 +20,6 @@ export const NAV_LINKS = [
   { id: 'galeri', label: 'Galeri UI' },
   { id: 'preset-privasi', label: 'Preset & Privasi' },
   { id: 'instalasi', label: 'Instalasi' },
+  { id: 'faq', label: 'FAQ' },
   { id: 'changelog', label: 'Changelog' }
 ];

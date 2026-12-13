@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/01-Tampilan-Ui-Awal.png</image:loc>
+      <image:title>Popup Utama Ekstensi Sensor Kata Otomatis</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/02-Tampilan-Ui-Impor-Txt.png</image:loc>
+      <image:title>Jendela Impor Daftar Kata .txt dan URL</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/04-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Default.png</image:loc>
+      <image:title>Tab Sensor Default (teks-sensor) dengan Update GitHub</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/06-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Default-Klik-View.png</image:loc>
+      <image:title>Modal View Daftar Kata Sensor Default</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/03-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Costom.png</image:loc>
+      <image:title>Tab Sensor Custom Per Kategori</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/05-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Costom_Form_Tambah-List-Sensor-Baru.png</image:loc>
+      <image:title>Form Tambah List Sensor Baru Add Via URL dan File</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/07-Tampilan-Ui-Setting-Style-Teks.png</image:loc>
+      <image:title>Pengaturan Style Teks Sensor</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/08-Tampilan-Ui-Setting-Style-Teks-Beserta-Hasil-Mark-Pada-Kontent-Web.png</image:loc>
+      <image:title>Hasil Sensor Kata Otomatis pada Konten Web</image:title>
+    </image:image>
+  </url>
+</urlset>

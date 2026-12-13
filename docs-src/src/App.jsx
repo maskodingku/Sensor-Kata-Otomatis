@@ -7,6 +7,7 @@ import ScreenshotGallery from './components/ScreenshotGallery';
 import LightboxModal from './components/LightboxModal';
 import PresetsAndPrivacySection from './components/PresetsAndPrivacySection';
 import InstallGuideSection from './components/InstallGuideSection';
+import FaqSection from './components/FaqSection';
 import ChangelogSection from './components/ChangelogSection';
 import Footer from './components/Footer';
 
@@ -23,6 +24,7 @@ export default function App() {
         <ScreenshotGallery onSelectScreenshot={setSelectedScreenshot} />
         <PresetsAndPrivacySection />
         <InstallGuideSection />
+        <FaqSection />
         <ChangelogSection />
       </main>
       <Footer />

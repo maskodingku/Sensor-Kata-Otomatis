@@ -61,6 +61,8 @@ export default function ScreenshotGallery({ onSelectScreenshot }) {
                   <img
                     src={item.file}
                     alt={item.title}
+                    width={item.width}
+                    height={item.height}
                     loading="lazy"
                     className="max-h-full max-w-full rounded-lg object-contain shadow-lg transition duration-300 group-hover:scale-[1.02]"
                   />

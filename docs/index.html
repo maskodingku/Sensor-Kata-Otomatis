@@ -3,18 +3,316 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sensor Kata Otomatis — Dokumentasi Ekstensi Chrome (MV3)</title>
+    <title>Sensor Kata Otomatis — Ekstensi Chrome Penyensor Kata &amp; Spoiler Web (MV3)</title>
     <meta
       name="description"
-      content="Dokumentasi resmi ekstensi Chrome Manifest V3 Sensor Kata Otomatis: penyensoran kata otomatis, Sensor Default & Custom, Style Teks, impor TXT/URL, dan panduan pasang."
+      content="Ekstensi Chrome Manifest V3 gratis untuk menyensor kata kasar, spoiler, judi online, dan teks sensitif secara otomatis dan real-time. Dilengkapi 1.075 kata Bahasa Indonesia, English (EN), Narkotika, Sensor Custom, impor .txt/URL, dan kustomisasi Style Teks."
     />
+    <meta
+      name="keywords"
+      content="Sensor Kata Otomatis, ekstensi chrome sensor kata, chrome extension manifest v3, filter kata kasar otomatis, blokir kata spoiler web, sensor teks custom, Abdi Syahputra Harahap, maskodingku"
+    />
+    <meta name="author" content="Abdi Syahputra Harahap" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#020617" />
     <meta
       name="google-site-verification"
       content="XJDpmACCusnVOguRZU3h8KCPpbqHekltLUYqk9ddFC0"
     />
+    <link
+      rel="canonical"
+      href="https://maskodingku.github.io/Sensor-Kata-Otomatis/"
+    />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Sensor Kata Otomatis" />
+    <meta
+      property="og:title"
+      content="Sensor Kata Otomatis — Ekstensi Chrome Penyensor Kata Otomatis (MV3)"
+    />
+    <meta
+      property="og:description"
+      content="Saring kata tidak pantas, spoiler, dan spam di halaman web secara otomatis & lokal. Mendukung Sensor Default (ID/EN/Narkotika), Sensor Custom, Style Teks, serta impor .txt & URL."
+    />
+    <meta
+      property="og:url"
+      content="https://maskodingku.github.io/Sensor-Kata-Otomatis/"
+    />
+    <meta
+      property="og:image"
+      content="https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/08-Tampilan-Ui-Setting-Style-Teks-Beserta-Hasil-Mark-Pada-Kontent-Web.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1337" />
+    <meta property="og:image:height" content="890" />
+    <meta
+      property="og:image:alt"
+      content="Contoh hasil sensor kata otomatis dan Style Teks pada halaman web"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Sensor Kata Otomatis — Ekstensi Chrome (Manifest V3)"
+    />
+    <meta
+      name="twitter:description"
+      content="Ekstensi Chrome gratis untuk menyensor kata di halaman web secara otomatis dengan Sensor Default, Sensor Custom, dan Style Teks fleksibel."
+    />
+    <meta
+      name="twitter:image"
+      content="https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/08-Tampilan-Ui-Setting-Style-Teks-Beserta-Hasil-Mark-Pada-Kontent-Web.png"
+    />
+
     <link rel="icon" type="image/png" href="./assets/icons/icon48.png" />
-    <script type="module" crossorigin src="./assets/index-rGWO4Ckn.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BE_vV2ia.css">
+    <link rel="apple-touch-icon" href="./assets/icons/icon128.png" />
+
+    <!-- Structured Data (Google Rich Results: SoftwareApplication, FAQPage, BreadcrumbList, WebSite) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#author",
+            "name": "Abdi Syahputra Harahap",
+            "url": "https://github.com/maskodingku",
+            "sameAs": [
+              "https://github.com/maskodingku",
+              "https://github.com/maskodingku/Sensor-Kata-Otomatis"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#website",
+            "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/",
+            "name": "Sensor Kata Otomatis",
+            "description": "Dokumentasi resmi ekstensi Chrome Manifest V3 Sensor Kata Otomatis oleh Abdi Syahputra Harahap.",
+            "inLanguage": "id-ID",
+            "publisher": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#author"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#webpage",
+            "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/",
+            "name": "Sensor Kata Otomatis — Ekstensi Chrome Penyensor Kata & Spoiler Web (MV3)",
+            "description": "Dokumentasi lengkap fitur, galeri antarmuka, panduan instalasi Load Unpacked, daftar kata bawaan teks-sensor, serta changelog ekstensi Chrome Sensor Kata Otomatis.",
+            "inLanguage": "id-ID",
+            "isPartOf": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#website"
+            },
+            "about": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#software"
+            },
+            "mainEntity": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#software"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/08-Tampilan-Ui-Setting-Style-Teks-Beserta-Hasil-Mark-Pada-Kontent-Web.png",
+              "width": 1337,
+              "height": 890
+            },
+            "datePublished": "2026-12-13",
+            "dateModified": "2026-12-13"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Sensor Kata Otomatis",
+                "item": "https://maskodingku.github.io/Sensor-Kata-Otomatis/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Panduan Instalasi & Dokumentasi",
+                "item": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#instalasi"
+              }
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#software",
+            "name": "Sensor Kata Otomatis",
+            "alternateName": "Sensor Kata Otomatis Chrome Extension",
+            "applicationCategory": "BrowserApplication",
+            "applicationSubCategory": "Chrome Extension (Manifest V3)",
+            "operatingSystem": "Windows, macOS, Linux, ChromeOS (Google Chrome, Microsoft Edge)",
+            "softwareVersion": "1.5.0",
+            "inLanguage": "id-ID",
+            "isAccessibleForFree": true,
+            "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/",
+            "downloadUrl": "https://github.com/maskodingku/Sensor-Kata-Otomatis/releases/download/v1.5.0/sensor-kata-otomatis-v1.5.0.zip",
+            "installUrl": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#instalasi",
+            "releaseNotes": "https://github.com/maskodingku/Sensor-Kata-Otomatis/releases/tag/v1.5.0",
+            "description": "Ekstensi Chrome Manifest V3 untuk menyembunyikan dan memformat kata kasar, spoiler, judi online, atau istilah sensitif di halaman web secara otomatis dan lokal menggunakan TreeWalker, MutationObserver, Sensor Default (ID, EN, Narkotika), Sensor Custom, serta pengaturan Style Teks.",
+            "image": {
+              "@type": "ImageObject",
+              "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/icons/icon128.png",
+              "width": 128,
+              "height": 128
+            },
+            "author": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#author"
+            },
+            "publisher": {
+              "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#author"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "IDR",
+              "availability": "https://schema.org/InStock",
+              "url": "https://github.com/maskodingku/Sensor-Kata-Otomatis/releases"
+            },
+            "featureList": [
+              "Penyensoran kata otomatis di DOM web menggunakan TreeWalker dan MutationObserver",
+              "Auto-save dan sinkronisasi live via chrome.storage tanpa reload halaman",
+              "Sensor Default (teks-sensor): Bahasa Indonesia (1.075 kata), English (413 kata), Narkotika & Obat Terlarang (105 istilah)",
+              "Pembaruan daftar kata langsung dari GitHub via commit SHA (bypass cache CDN) dan tombol Clear Cache",
+              "Modal View untuk mencari kata, menyalin (Copy), dan mengunduh daftar (.txt)",
+              "Sensor Custom per kategori dengan validasi judul duplikat, Add Via URL, Add Via File, Edit, Hapus, dan toggle ON/OFF",
+              "3 pola sensor kata (x*****x, *******, x***x***x) dan mode Tampilkan Teks Asli (hover/klik)",
+              "Kustomisasi Style Teks: Bold, Italic, ukuran px, warna teks, warna background, transparansi 0%-100%, dan padding"
+            ],
+            "screenshot": [
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/01-Tampilan-Ui-Awal.png",
+                "width": 375,
+                "height": 605,
+                "caption": "Popup utama ekstensi Sensor Kata Otomatis"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/02-Tampilan-Ui-Impor-Txt.png",
+                "width": 367,
+                "height": 371,
+                "caption": "Jendela impor daftar kata .txt dan URL raw"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/04-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Default.png",
+                "width": 429,
+                "height": 555,
+                "caption": "Tab Sensor Default (teks-sensor) dengan Cek Update dan Clear Cache"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/06-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Default-Klik-View.png",
+                "width": 429,
+                "height": 557,
+                "caption": "Modal View daftar kata sensor dengan pencarian, Copy, dan Download .txt"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/03-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Costom.png",
+                "width": 426,
+                "height": 555,
+                "caption": "Tab Sensor Custom untuk daftar kata terstruktur per kategori"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/05-Tampilan-Ui_Sensor-Teks-Advance_Tab_Sensor-Costom_Form_Tambah-List-Sensor-Baru.png",
+                "width": 421,
+                "height": 553,
+                "caption": "Form tambah list sensor baru dengan Add Via URL dan Add Via File"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/07-Tampilan-Ui-Setting-Style-Teks.png",
+                "width": 350,
+                "height": 510,
+                "caption": "Jendela pengaturan Style Teks (Bold, Italic, ukuran, warna, transparansi, padding)"
+              },
+              {
+                "@type": "ImageObject",
+                "url": "https://maskodingku.github.io/Sensor-Kata-Otomatis/assets/screenshots/08-Tampilan-Ui-Setting-Style-Teks-Beserta-Hasil-Mark-Pada-Kontent-Web.png",
+                "width": 1337,
+                "height": 890,
+                "caption": "Hasil penyensoran dan Style Teks secara live pada halaman web"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://maskodingku.github.io/Sensor-Kata-Otomatis/#faqpage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Apa fungsi ekstensi Chrome Sensor Kata Otomatis?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sensor Kata Otomatis adalah ekstensi Chrome Manifest V3 gratis untuk menyembunyikan, menyensor, dan memformat kata kasar, spoiler, judi online, maupun istilah sensitif lainnya di halaman web secara otomatis dan real-time menggunakan TreeWalker dan MutationObserver."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Bagaimana cara memasang Sensor Kata Otomatis di Chrome atau Microsoft Edge?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Unduh file ZIP rilis terbaru dari GitHub Releases (misalnya sensor-kata-otomatis-v1.5.0.zip), ekstrak ke folder permanen, buka chrome://extensions/ atau edge://extensions/, aktifkan Developer mode, lalu klik Load unpacked dan pilih folder hasil ekstrak yang berisi manifest.json."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Apa perbedaan Sensor Default (teks-sensor) dan Sensor Custom?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sensor Default (teks-sensor) berisi daftar kata bawaan Bahasa Indonesia (1.075 entri), English (413 entri), dan Narkotika & Obat Terlarang (105 istilah) yang dapat diperbarui dari GitHub melalui tombol Cek Update List File Sensor. Sementara Sensor Custom memungkinkan Anda membuat daftar kata terstruktur per judul/kategori dengan Add Via URL, Add Via File, Edit, Hapus, dan toggle ON/OFF."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Apakah ekstensi Sensor Kata Otomatis aman dan menjaga privasi pengguna?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ya. Seluruh pemrosesan pemindaian dan penyensoran teks berjalan 100% lokal di browser Anda tanpa mengirim riwayat browsing atau isi halaman web ke server eksternal. Daftar kata dan gaya tampilan disimpan secara lokal melalui chrome.storage."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Bagaimana cara mengimpor daftar kata dari file .txt atau URL raw?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Anda dapat mengklik tombol Impor (.txt) di popup utama untuk memilih atau drag & drop file .txt (mode Gabungkan atau Ganti semua) serta memasukkan URL raw .txt, atau menggunakan tombol Add Via URL dan Add Via File saat membuat kategori di tab Sensor Custom."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Bisakah gaya tampilan teks yang disensor dan teks aslinya dikustomisasi?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ya. Melalui dropdown Tampilan Sensor Kata tersedia 3 pola sensor (x*****x, *******, x***x***x), jendela Style Teks mengatur Bold, Italic, ukuran px, warna teks, warna background, transparansi (0%-100%), serta padding, dan Tampilkan Teks Asli mengatur apakah kata asli boleh dilihat saat hover atau diklik."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Bagaimana cara memperbarui daftar kata bawaan tanpa memasang ulang ekstensi?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Buka Setting pada bagian Sensor Teks Advance, masuk ke tab Sensor Default (teks-sensor), lalu klik tombol Cek Update List File Sensor. Ekstensi akan mengambil pembaruan terbaru langsung dari commit SHA terbaru GitHub tanpa terhalang cache CDN."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-BuNPaXPM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Tj9Aoalg.css">
   </head>
   <body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
     <div id="root"></div>
