@@ -8,5 +8,10 @@
     "file": "teks-sensor/list-teks-sensor-EN.txt",
     "label": "English (EN)",
     "defaultEnabled": false
+  },
+  {
+    "file": "teks-sensor/list-teks-sensor-Narkotika.txt",
+    "label": "Narkotika & Obat Terlarang (ID)",
+    "defaultEnabled": false
   }
 ]
