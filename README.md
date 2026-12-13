@@ -19,7 +19,7 @@
 
 - **Sensor Teks Advance (`Sensor Default` & `Sensor Custom`)**:
   - **Tab Sensor Default (`teks-sensor`)**:
-    - Aktif otomatis sejak dipasang dengan daftar kata sensor Bahasa Indonesia (`415` kata di `teks-sensor/list-teks-sensor-ID.txt`), serta tersedia preset `English (EN)` dan `Narkotika & Obat Terlarang (Global)`.
+    - Aktif otomatis sejak dipasang dengan daftar kata sensor Bahasa Indonesia (`1075` kata di `teks-sensor/list-teks-sensor-ID.txt`), serta tersedia preset `English (EN)` dan `Narkotika & Obat Terlarang (Global)`.
     - Tombol **Cek Update List File Sensor** (otomatis melewati cache CDN lewat commit SHA terbaru) dan **Clear Cache** untuk memperbarui daftar kata & file baru langsung dari repository GitHub tanpa perlu memasang ulang ekstensi.
     - Tombol **View** di tiap file sensor untuk melihat, mencari kata, menyalin (**Copy**), dan mengunduh (**Download `.txt`**).
   - **Tab Sensor Custom**:
