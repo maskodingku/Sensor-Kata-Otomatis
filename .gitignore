@@ -2,3 +2,5 @@ dist/
 *.zip
 .DS_Store
 Thumbs.db
+docs-src/node_modules/
+docs-src/public/assets/
