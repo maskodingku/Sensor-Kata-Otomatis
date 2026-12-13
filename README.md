@@ -76,4 +76,4 @@
 - `presets.html`, `presets.js` & `presets-shared.js` — Jendela pengaturan sensor default, viewer kata, dan sinkronisasi dari repository GitHub
 - `import.html` & `import.js` — Jendela impor daftar kata `.txt` (file & URL)
 - `icons/` — Ikon ekstensi (`16`, `32`, `48`, `128` px)
-- `teks-sensor/` — Kumpulan daftar kata sensor bawaan (`presets.json` & `list-teks-sensor-ID.txt`)
+- `teks-sensor/` — Kumpulan daftar kata sensor bawaan (`presets.json`, `list-teks-sensor-ID.txt`, `list-teks-sensor-EN.txt`)

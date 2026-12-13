@@ -3,5 +3,10 @@
     "file": "teks-sensor/list-teks-sensor-ID.txt",
     "label": "Bahasa Indonesia (ID)",
     "defaultEnabled": true
+  },
+  {
+    "file": "teks-sensor/list-teks-sensor-EN.txt",
+    "label": "English (EN)",
+    "defaultEnabled": false
   }
 ]
