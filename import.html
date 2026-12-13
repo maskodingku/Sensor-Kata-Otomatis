@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Impor Daftar Kata (.txt)</title>
+  <link rel="icon" href="icons/icon32.png" type="image/png">
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .header img {
+      width: 20px;
+      height: 20px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+    p {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      color: #666;
+    }
+    .mode-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .mode-option {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .drop-zone {
+      border: 2px dashed #b5c7e3;
+      border-radius: 6px;
+      background-color: #fff;
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: #1a73e8;
+      background-color: #eef4fd;
+    }
+    .pick-btn {
+      margin-top: 8px;
+      padding: 6px 14px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pick-btn:hover {
+      background-color: #1557b0;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      font-size: 11px;
+      color: #888;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: #ddd;
+    }
+    .url-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+    }
+    .url-row {
+      display: flex;
+      gap: 6px;
+    }
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+      background-color: #fff;
+      color: #333;
+    }
+    .url-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+    .url-btn {
+      padding: 6px 12px;
+      background-color: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .url-btn:hover:not(:disabled) {
+      background-color: #1557b0;
+    }
+    .url-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      color: #188038;
+      min-height: 16px;
+    }
+    #status.error {
+      color: #d93025;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="Icon">
+    <h3>Impor Daftar Kata (.txt)</h3>
+  </div>
+  <p>Pilih file <code>.txt</code> berisi kata per baris atau dipisahkan koma:</p>
+
+  <div class="mode-row">
+    <label class="mode-option">
+      <input type="radio" name="importMode" value="merge" checked>
+      <span>Gabungkan</span>
+    </label>
+    <label class="mode-option">
+      <input type="radio" name="importMode" value="replace">
+      <span>Ganti semua</span>
+    </label>
+  </div>
+
+  <div id="dropZone" class="drop-zone">
+    <div>Tarik &amp; lepaskan file <strong>.txt</strong> ke sini</div>
+    <button type="button" id="pickFileBtn" class="pick-btn">Pilih File .txt</button>
+    <input type="file" id="fileInput" accept=".txt,text/plain" style="display: none;">
+  </div>
+
+  <div class="divider">atau</div>
+
+  <div>
+    <label class="url-label" for="urlInput">Impor dari URL (.txt):</label>
+    <div class="url-row">
+      <input type="url" id="urlInput" class="url-input" placeholder="https://contoh.com/kata.txt">
+      <button type="button" id="importUrlBtn" class="url-btn">Impor URL</button>
+    </div>
+  </div>
+
+  <div id="status"></div>
+
+  <script src="import.js"></script>
+</body>
+</html>

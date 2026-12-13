@@ -1,0 +1,39 @@
+name: Build & Publish Chrome Extension Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package extension zip
+        run: |
+          mkdir -p dist
+          TAG_NAME="${GITHUB_REF_NAME:-v1.1}"
+          ZIP_NAME="sensor-kata-otomatis-${TAG_NAME}.zip"
+          zip -r "dist/${ZIP_NAME}" \
+            manifest.json \
+            content.js \
+            popup.html \
+            popup.js \
+            import.html \
+            import.js \
+            icons/
+          echo "ZIP_PATH=dist/${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_PATH }}
+          generate_release_notes: true
