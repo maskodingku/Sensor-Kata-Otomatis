@@ -7,7 +7,7 @@
 
 ## Alur Update & Rilis Berikutnya
 Setiap kali pengguna meminta update fitur dan merilis versi baru:
-1. **Perbarui versi** pada `manifest.json` (`"version"`, misalnya `"1.3"` -> `"1.4"`) serta pastikan `README.md` dan `.github/workflows/release.yml` ikut diperbarui bila ada perubahan UI atau penambahan file.
+1. **Perbarui versi** pada `manifest.json` (`"version"`, misalnya `"1.4"` -> `"1.5"`) serta pastikan `README.md`, `CHANGELOG.md` (tambahkan bagian `## v<versi>` berisi daftar perubahan), dan `.github/workflows/release.yml` ikut diperbarui bila ada perubahan UI atau penambahan file.
 2. **Validasi kode** sebelum push (`manifest.json` & `teks-sensor/presets.json` valid JSON, sintaks semua file `.js`, kecocokan ID HTML↔JS, serta uji logika terkait).
 3. **Pastikan file paket tidak ter-commit**: folder `dist/` dan `*.zip` tetap diabaikan oleh `.gitignore`.
 4. **Commit & Push ke `main`**:

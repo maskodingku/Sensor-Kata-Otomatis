@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const extVersionBadge = document.getElementById('extVersion');
   const wordListTextarea = document.getElementById('wordList');
   const importBtn = document.getElementById('importBtn');
   const exportBtn = document.getElementById('exportBtn');
@@ -29,6 +30,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let previewPinned = false;
   let isSelfSaving = false;
   let currentStyleState = {};
+
+  if (extVersionBadge && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
+    const manifest = chrome.runtime.getManifest();
+    if (manifest && manifest.version) {
+      extVersionBadge.textContent = `v${manifest.version}`;
+    }
+  }
 
   function parseWordList(rawText) {
     return (rawText || '')

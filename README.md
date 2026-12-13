@@ -46,7 +46,7 @@
 
 ## Cara Pasang di Google Chrome (Gratis via GitHub Releases)
 
-1. Buka halaman **[Releases](https://github.com/maskodingku/Sensor-Kata-Otomatis/releases)** lalu unduh file `.zip` rilis terbaru (misalnya `sensor-kata-otomatis-v1.4.0.zip`).
+1. Buka halaman **[Releases](https://github.com/maskodingku/Sensor-Kata-Otomatis/releases)** lalu unduh file `.zip` rilis terbaru (misalnya `sensor-kata-otomatis-v1.5.0.zip`).
 2. Ekstrak file `.zip` tersebut ke sebuah folder di komputer Anda (jangan hapus folder ini setelah dipasang).
 3. Buka Google Chrome, lalu ketik alamat berikut di address bar:
    ```text

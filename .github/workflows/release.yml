@@ -16,10 +16,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Generate release notes
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const { execSync } = require('child_process');
+          const tag = process.env.TAG_NAME || 'v1.5.0';
+          let notes = '';
+          if (fs.existsSync('CHANGELOG.md')) {
+            const md = fs.readFileSync('CHANGELOG.md', 'utf8');
+            const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = md.match(new RegExp('^##\\s+' + escaped + '\\s*\\r?\\n([\\s\\S]*?)(?=^##\\s+|(?![\\s\\S]))', 'm'));
+            if (match && match[1].trim()) {
+              notes = '### Apa yang Baru di ' + tag + '\n\n' + match[1].trim();
+            }
+          }
+          if (!notes) {
+            const prevTag = execSync('git describe --tags --abbrev=0 ' + tag + '^ 2>/dev/null || true').toString().trim();
+            const range = prevTag ? prevTag + '..' + tag : tag;
+            const commits = execSync('git log ' + range + ' --pretty=format:"- %s (%h)"').toString().trim();
+            notes = commits ? '### Perubahan\n' + commits : 'Rilis ' + tag;
+          }
+          fs.writeFileSync('release_notes.md', notes + '\n', 'utf8');
+          EOF
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+
       - name: Package extension zip
         run: |
           mkdir -p dist
-          TAG_NAME="${GITHUB_REF_NAME:-v1.4.0}"
+          TAG_NAME="${GITHUB_REF_NAME:-v1.5.0}"
           ZIP_NAME="sensor-kata-otomatis-${TAG_NAME}.zip"
           zip -r "dist/${ZIP_NAME}" \
             manifest.json \
@@ -44,4 +70,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.ZIP_PATH }}
+          body_path: release_notes.md
           generate_release_notes: true
